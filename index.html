@@ -334,6 +334,33 @@
       border: 1px solid rgba(255, 255, 255, 0.04);
     }
 
+    .summary-card {
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: rgba(125, 211, 252, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.16);
+    }
+
+    .summary-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .summary-source {
+      font-size: 11px;
+      opacity: 0.7;
+    }
+
+    #summary {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
     .copy-row {
       display: flex;
       justify-content: flex-end;
@@ -598,6 +625,13 @@ Task three" required></textarea>
         <strong>Preview</strong>
         <div class="date-chip" id="previewDate">--</div>
       </div>
+      <div class="summary-card">
+        <div class="summary-heading">
+          <strong>Auto summary</strong>
+          <span class="summary-source" id="summarySource"></span>
+        </div>
+        <p id="summary" aria-live="polite">Your task summary will appear here.</p>
+      </div>
       <div id="output">Formatted message will appear here.</div>
       <div class="copy-row">
         <button class="copy-btn" id="copyBtn">
@@ -753,6 +787,47 @@ Task three" required></textarea>
     const form = document.getElementById('taskForm');
     const output = document.getElementById('output');
     const previewDate = document.getElementById('previewDate');
+    const summaryOutput = document.getElementById('summary');
+    const summarySource = document.getElementById('summarySource');
+
+    function createQuickSummary(tasksRaw) {
+      const tasks = tasksRaw.split('\n').map(task => task.trim()).filter(Boolean);
+      const examples = tasks.slice(0, 2).join('; ');
+      const remaining = tasks.length - 2;
+
+      if (tasks.length <= 2) {
+        return `You listed ${tasks.length} task${tasks.length === 1 ? '' : 's'}: ${examples}.`;
+      }
+
+      return `You listed ${tasks.length} tasks, including ${examples}, and ${remaining} more.`;
+    }
+
+    async function summarizeTasks(tasksRaw) {
+      if ('Summarizer' in self) {
+        let summarizer;
+        try {
+          const availability = await Summarizer.availability();
+          if (availability !== 'unavailable') {
+            summarizer = await Summarizer.create({
+              type: 'tldr',
+              format: 'plain-text',
+              length: 'short',
+              sharedContext: 'Summarize the task list concisely without adding details.'
+            });
+            const summary = (await summarizer.summarize(tasksRaw)).trim();
+            if (summary) {
+              return { text: summary, source: 'On-device AI' };
+            }
+          }
+        } catch (error) {
+          console.warn('On-device summarization failed:', error);
+        } finally {
+          summarizer?.destroy();
+        }
+      }
+
+      return { text: createQuickSummary(tasksRaw), source: 'Quick summary (AI unavailable)' };
+    }
 
     // Format button handler - shows preview AND saves tasks
     form.addEventListener('submit', async e => {
@@ -765,6 +840,12 @@ Task three" required></textarea>
         showMessage('Please enter date and tasks.');
         return;
       }
+
+      summaryOutput.textContent = 'Creating summary…';
+      summarySource.textContent = '';
+      const summary = await summarizeTasks(tasksRaw);
+      summaryOutput.textContent = summary.text;
+      summarySource.textContent = summary.source;
 
       const tasks = tasksRaw.split('\n').filter(Boolean).map(t => ' - ' + t.trim()).join('\n');
       let msg = `Date : ${date}\n\n${tasks}`;
@@ -790,9 +871,9 @@ Task three" required></textarea>
     document.getElementById('copyBtn').addEventListener('click', () => {
       const copyIcon = document.getElementById('copyIcon');
       const copyText = document.getElementById('copyText');
-      const text = output.textContent;
+      const text = `${summaryOutput.textContent}\n\n${output.textContent}`;
 
-      if (!text.trim() || text.trim() === 'Formatted message will appear here.') {
+      if (!output.textContent.trim() || output.textContent.trim() === 'Formatted message will appear here.') {
         showMessage('Nothing to copy');
         return;
       }

@@ -12,6 +12,9 @@ Explore the live version of the project here:
 * **Responsive Design**: Ensures compatibility across various devices.
 * **Clean Layout**: Simple and intuitive user interface.
 * **Semantic HTML**: Uses meaningful HTML5 elements for better accessibility and SEO.
+* **Automatic task summaries**: Formatting tasks also creates a concise summary using on-device browser AI when available, with a transparent local fallback.
+
+The summary is generated in your browser and does not require an API key. Browser AI availability varies; when it is unavailable, the app shows a quick summary based on the number and names of your tasks.
 
 ## 📁 Project Structure
 
@@ -43,7 +46,7 @@ To view or modify the project locally:
    cd Task-Maker
    ```
 
-3. **Open `index.html` in your preferred web browser**.
+3. **Open `index.html` in your preferred web browser**. Enter tasks and select **Format** to generate the summary and preview.
 
 ## 📌 Future Enhancements
 
