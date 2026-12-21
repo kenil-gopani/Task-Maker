@@ -4,12 +4,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Task Formatter v2</title>
-  <link rel="icon" type="image/webp"
-    href="https://wpforms.com/wp-content/uploads/cache/integrations/e86ac5be2604807fcf13b0de16b32e91.png" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@500;700&family=VT323&display=swap"
-    rel="stylesheet">
+  <title>Task Formatter</title>
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%237dd3fc' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M8 5h11v15H5V5h2M9 3h6v4H9zM8 12l2 2 5-5M8 17h8'/%3E%3C/svg%3E" />
   <style>
     /* ========== CSS Custom Properties ========== */
     :root {
@@ -44,7 +41,7 @@
       background-attachment: fixed;
       color: #e6eef7;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       padding: 48px 20px;
       min-height: 100vh;
@@ -57,6 +54,7 @@
       display: grid;
       grid-template-columns: 1fr 420px;
       gap: 28px;
+      margin: auto;
     }
 
     /* ========== Card Component ========== */
@@ -65,7 +63,6 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: var(--card-radius);
       padding: 32px 28px 28px;
-      margin-top: 100px;
       box-shadow: var(--focus);
       backdrop-filter: blur(8px) saturate(120%);
       position: relative;
@@ -89,7 +86,8 @@
       width: 50px;
       height: 50px;
       border-radius: 50%;
-      background: transparent;
+      background: linear-gradient(135deg, rgba(125, 211, 252, 0.2), rgba(96, 165, 250, 0.3));
+      border: 1px solid rgba(125, 211, 252, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -98,11 +96,14 @@
       overflow: hidden;
     }
 
-    .logo img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
+    .logo svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: var(--accent-1);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
     }
 
     .logo:hover {
@@ -313,7 +314,6 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      margin-top: 100px;
       backdrop-filter: blur(2px) saturate(120%);
       transition: var(--transition);
     }
@@ -460,6 +460,7 @@
       }
 
       body {
+        align-items: flex-start;
         padding: 24px 16px;
       }
 
@@ -482,6 +483,17 @@
       .ghost {
         width: 100%;
         text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
 
@@ -604,8 +616,10 @@
     <section class="card">
       <div class="brand">
         <div class="logo">
-          <img src="https://wpforms.com/wp-content/uploads/cache/integrations/e86ac5be2604807fcf13b0de16b32e91.png"
-            alt="Task Formatter Logo">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M8 5h11v15H5V5h2"></path>
+            <path d="M9 3h6v4H9zM8 12l2 2 5-5M8 17h8"></path>
+          </svg>
         </div>
         <div>
           <h1>Task Formatter</h1>
@@ -613,14 +627,14 @@
         </div>
       </div>
       <form id="taskForm">
-        <label>Date (dd-mm-yyyy)</label>
+        <label for="date">Date (dd-mm-yyyy)</label>
         <input id="date" type="text" required />
-        <label>Tasks (one per line)</label>
+        <label for="tasks">Tasks (one per line)</label>
         <textarea id="tasks" placeholder="Task one
 Task two
 Task three" required></textarea>
-        <p class="privacy-note">Cloud summaries send task text to Google. Avoid entering sensitive information.</p>
-        <label>Additional note</label>
+        <p class="privacy-note">Summaries stay on your device. No API key or cloud AI service is needed.</p>
+        <label for="note">Additional note</label>
         <textarea id="note">I am leaving for the day. 👋</textarea>
         <div class="controls">
           <button class="btn" type="submit">Format</button>
