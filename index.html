@@ -20,9 +20,9 @@
   --edge:rgba(255,255,255,.94); --field:rgba(255,255,255,.73); --solid:#f7faff;
   --hover:#316adc0d; --brand:#1255bb; --tint:#377cde12; --primary:#195fc6; --primaryInk:white;
   --lift:0 22px 64px rgba(46,75,111,.10),0 3px 8px rgba(24,46,82,.05);
-  --focus:#2366dc; --ok:#087458; --danger:#ad2442; --track:#8493a7;
+  --focus:#2366dc; --ok:#087458; --danger:#ad2442;
   --dots:#55769e34; --paper:#f7fcff; --paperLine:#709cc9; --paperBack:#bdd4ee;
-  --art:#1e72da; --artMark:white; --fine:#ffffffbd; --logo:#2569ce;
+  --art:#1e72da; --artMark:white; --fine:#ffffffbd;
   --pad:clamp(22px,2.3vw,34px);
 }
 :root[data-theme="dark"]{
@@ -35,9 +35,9 @@
   --edge:rgba(199,229,255,.21); --field:rgba(5,15,29,.40); --solid:#112238;
   --hover:#bee3ff10; --brand:#98d5ff; --tint:#66baf714; --primary:#98d6ff; --primaryInk:#09243c;
   --lift:0 25px 75px #01091540,0 2px 8px #0209111c;
-  --focus:#97cdff; --ok:#72e2ba; --danger:#ff9cad; --track:#546981;
+  --focus:#97cdff; --ok:#72e2ba; --danger:#ff9cad;
   --dots:#94c6ff3b; --paper:#284660; --paperLine:#86bee8; --paperBack:#254062;
-  --art:#96d6ff; --artMark:#133353; --fine:#f2faff13; --logo:#9adaff;
+  --art:#96d6ff; --artMark:#133353; --fine:#f2faff13;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -79,9 +79,9 @@ h1{font-size:clamp(29px,3vw,37px);font-weight:700;letter-spacing:-1.6px;line-hei
 .datebox{position:relative;background:var(--bar);border-radius:11px;border:1px solid var(--border);padding:0 5px 0 13px;gap:9px;min-height:42px;font-size:14px;color:var(--ink)}
 .datebox>.i{color:var(--secondary);width:17px}
 #dateText{font-variant-numeric:tabular-nums}
-#date{position:absolute;left:0;top:0;bottom:0;width:calc(100% - 72px);height:100%;padding:0;opacity:0;cursor:pointer}
+#date{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
 #date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-#today{font-size:13px;padding:5px 10px;border-radius:7px;background:var(--tint);margin-left:3px}
+#today{position:relative;z-index:1;font-size:13px;padding:5px 10px;border-radius:7px;background:var(--tint);margin-left:3px}
 #today:hover{box-shadow:0 0 0 1px var(--brand)}
 .workspace,dialog{
   border-radius:21px;background:var(--pane);border:1px solid var(--edge);
@@ -220,11 +220,6 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
  .dialogActions .row{width:100%;justify-content:flex-end}
  .dialogActions{gap:13px}
 }
-@media(max-width:349px){
- #jumpKey .i{display:none}
- .brand{letter-spacing:-.7px;gap:5px;font-size:16px}
- .brand img{width:25px;height:25px}
-}
 .version{font-size:11px;letter-spacing:0;color:var(--brand);border:1px solid var(--border);border-radius:6px;padding:1px 6px;background:var(--tint)}
 #polish{color:var(--brand)}
 #polish:disabled{color:var(--quiet)}
@@ -232,6 +227,11 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
 @media(max-width:900px){.copyrow .btn{font-size:13px;padding-inline:11px;gap:6px}}
 @media(max-width:540px){.copyrow .btn{padding-inline:8px}.version{font-size:10px;padding-inline:4px}}
 @media(max-width:370px){.brand{font-size:15px;gap:4px}.brand img{width:22px;height:22px}#jumpKey{padding:0 5px}}
+@media(max-width:349px){
+ #jumpKey .i{display:none}
+ .brand{letter-spacing:-.7px;gap:5px;font-size:16px}
+ .brand img{width:25px;height:25px}
+}
 </style>
 </head>
 <body>
@@ -282,10 +282,10 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
       Task Formatter <span class="version">v5</span>
     </div>
     <nav class="row" aria-label="Tools">
-      <button id="jumpKey" aria-label="Gemini API key settings" title="Gemini API key settings" aria-haspopup="dialog" aria-controls="keyDialog"><svg class="i" aria-hidden="true"><use href="#key"/></svg><span class="navtext">Gemini API key</span></button>
+      <button type="button" id="jumpKey" aria-label="Gemini API key settings" title="Gemini API key settings" aria-haspopup="dialog" aria-controls="keyDialog"><svg class="i" aria-hidden="true"><use href="#key"/></svg><span class="navtext">Gemini API key</span></button>
       <span class="divider" aria-hidden="true"></span>
       <a class="icon" href="https://github.com/kenil-gopani/Task-Maker" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub"><svg class="i" aria-hidden="true"><use href="#code"/></svg></a>
-      <button class="icon" id="theme" aria-label="Switch to light mode"><svg class="i" aria-hidden="true"><use href="#sun"/></svg></button>
+      <button type="button" class="icon" id="theme" aria-label="Switch to light mode"><svg class="i" aria-hidden="true"><use href="#sun"/></svg></button>
     </nav>
   </div>
 </header>
@@ -362,7 +362,7 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
       <div id="formatStatus" role="status"></div>
       <div class="line panelfoot copyrow">
         <button type="button" class="btn" id="polish"><svg class="i" aria-hidden="true"><use href="#magic"/></svg><span>Polish with AI</span></button>
-        <button class="btn" id="copyBtn" disabled><svg class="i" aria-hidden="true"><use href="#copy"/></svg> <span>Copy message</span></button>
+        <button type="button" class="btn" id="copyBtn" disabled><svg class="i" aria-hidden="true"><use href="#copy"/></svg> <span>Copy message</span></button>
       </div>
     </section>
   </div>
@@ -402,7 +402,7 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
     </div>
   </form>
 </dialog>
-<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden>Undo</button></div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -468,7 +468,7 @@ async function persistKey(value) {
   const ciphertext = await crypto.subtle.encrypt({name:'AES-GCM', iv}, secret, new TextEncoder().encode(value));
   await withVault(settings => settings.put({secret, iv, ciphertext}, 'gemini'));
 }
-let savedKey = '', hasRecord = false, keyBusy = false;
+let savedKey = '', hasRecord = false, keyBusy = false, keyReloadPending = false;
 const keyDialog = $('keyDialog');
 let priorKey = '';
 function mask(hidden = true) {
@@ -529,6 +529,7 @@ function dismissKey(){
   keyField.value = priorKey;
   keyFeedback(); mask(); keyState();
   keyDialog.close();
+  if (keyReloadPending) { keyReloadPending = false; loadKey(); }
 }
 $('closeKey').onclick = dismissKey;
 keyDialog.oncancel = e => { e.preventDefault(); dismissKey(); };
@@ -555,7 +556,7 @@ async function changeKey(remove) {
     keyField.focus(); return;
   }
   if (remove && !confirm('Remove the saved Gemini key from this browser and clear the key field?')) return;
-  keyBusy = true; keyState(); keyFeedback();
+  keyBusy = true; keyReloadPending = false; keyState(); keyFeedback();
   try {
     if (remove) await withVault(settings => settings.delete('gemini'));
     else await persistKey(value);
@@ -575,7 +576,15 @@ $('removeKey').onclick = () => changeKey(true);
 let channel;
 try {
   channel = new BroadcastChannel(vaultName);
-  channel.onmessage = () => { if (!keyBusy) loadKey(); };
+  channel.onmessage = () => {
+    if (keyBusy) return;
+    if (keyDialog.open && keyField.value !== priorKey) {
+      keyReloadPending = true;
+      keyFeedback('Key updated in another tab. Close and reopen settings to reload.');
+      return;
+    }
+    loadKey();
+  };
 } catch {}
 loadKey();
 
@@ -585,7 +594,7 @@ function today() {
 }
 // One nonempty line is one task. The app owns the date, bullets and sign-off.
 function stripMarker(value) {
-  return value.trim().replace(/^(?:(?:[-*•‣–—]|\d+[.)])\s+|\[[xX ]\]\s+)+/u, '').trim();
+  return value.trim().replace(/^(?:(?:[-*•‣–—]|\d+[.)])(?:\s+|$)|\[[xX ]\](?:\s+|$))+/u, '').trim();
 }
 function lines() {
   return tasks.value.split(/\r?\n/).map(stripMarker).filter(Boolean);
@@ -635,11 +644,13 @@ function checkedPoint(result, input) {
   if (typeof result !== 'string' || !result.trim()) return {reason:'empty'};
   const parts = result.trim().split(/[\r\n\u2028\u2029]+/).map(s=>s.trim()).filter(Boolean);
   const header = /^(?:#{1,6}\s|(?:[*_`]*)(?:date|summary|daily update|here (?:is|are))\s*[:：]|`{3})/i;
-  if (parts.some((s,i) => (i && stripMarker(s) !== s) || header.test(stripMarker(s)))) return {reason:'structure'};
+  const inputHasHeader = header.test(stripMarker(input));
+  const isInjectedHeader = s => header.test(s) && !inputHasHeader;
+  if (parts.some((s,i) => (i && (stripMarker(s) !== s || header.test(stripMarker(s)))) || (!i && isInjectedHeader(stripMarker(s))))) return {reason:'structure'};
   let point = stripMarker(parts.join(' ')).replace(/^(?:\*\*|__)?task\s*[:：](?:\*\*|__)?\s*/i,'');
   point = point.replace(/^(\*\*|__)(.+)\1$/,'$2').trim();
   point = stripMarker(point);
-  if (!point || header.test(point)) return {reason:'structure'};
+  if (!point || isInjectedHeader(point)) return {reason:'structure'};
   const text = preserveNumbers(input,point);
   return text ? {text} : {reason:'numbers'};
 }
@@ -702,11 +713,42 @@ $('example').onclick = () => {
   toast('Example added. Edit the tasks before saving.');
 };
 $('clear').onclick = () => {
-  const prev = [tasks.value,note.value,date.value];
-  tasks.value = note.value = ''; today(); editTasks(); tasks.focus();
+  const prevDate = date.value;
+  today();
+  const todayVal = date.value;
+  date.value = prevDate;
+  if (!tasks.value && !note.value && date.value === todayVal) {
+    tasks.focus();
+    toast('Editor is already empty.');
+    return;
+  }
+  const prev = {
+    tasks: tasks.value,
+    note: note.value,
+    date: date.value,
+    generated,
+    formatStatus,
+    edited,
+    status: $('taskStatus').textContent
+  };
+  const hadTasks = tasks.value !== '';
+  tasks.value = note.value = '';
+  date.value = todayVal;
+  if (hadTasks) editTasks();
+  else render();
+  tasks.focus();
   toast('Editor cleared.', () => {
-    [tasks.value,note.value,date.value] = prev;
-    editTasks();
+    tasks.value = prev.tasks;
+    note.value = prev.note;
+    date.value = prev.date;
+    active?.abort();
+    active = null;
+    generated = prev.generated;
+    formatStatus = prev.formatStatus;
+    edited = prev.edited;
+    revision++;
+    $('taskStatus').textContent = prev.status;
+    render();
   });
 };
 
