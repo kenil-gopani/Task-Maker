@@ -214,14 +214,36 @@
       margin-top: 18px;
     }
 
+    .api-key-entry {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+
+    .api-key-entry input {
+      flex: 1;
+      min-width: 0;
+      margin-top: 0;
+    }
+
+    .api-key-entry .ghost {
+      flex: none;
+      width: auto;
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+
     .key-controls {
       display: flex;
-      gap: 10px;
-      margin-top: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
     }
 
     .key-controls .ghost {
-      flex: 1;
+      width: auto;
+      padding: 7px 10px;
+      font-size: 12px;
     }
 
     .btn {
@@ -508,9 +530,6 @@
         text-align: center;
       }
 
-      .key-controls {
-        flex-direction: column;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -661,10 +680,13 @@
 Task two
 Task three" required></textarea>
         <label for="geminiApiKey">Gemini API key (optional)</label>
-        <input id="geminiApiKey" type="password" autocomplete="off" spellcheck="false"
-          placeholder="Paste your personal Gemini API key" />
+        <div class="api-key-entry">
+          <input id="geminiApiKey" type="password" autocomplete="off" spellcheck="false"
+            placeholder="Paste your personal Gemini API key" />
+          <button class="ghost" type="button" id="saveGeminiKeyBtn" aria-label="Save Gemini API key on this device"
+            title="Save Gemini API key on this device">Save</button>
+        </div>
         <div class="key-controls">
-          <button class="ghost" type="button" id="saveGeminiKeyBtn">Save key on this device</button>
           <button class="ghost" type="button" id="clearGeminiKeyBtn">Forget saved key</button>
         </div>
         <p class="privacy-note" id="apiKeyStatus" aria-live="polite">No key saved. On-device AI works without one.</p>
