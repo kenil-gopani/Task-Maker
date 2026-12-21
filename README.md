@@ -12,9 +12,9 @@ Explore the live version of the project here:
 * **Responsive Design**: Ensures compatibility across various devices.
 * **Clean Layout**: Simple and intuitive user interface.
 * **Semantic HTML**: Uses meaningful HTML5 elements for better accessibility and SEO.
-* **Automatic task summaries**: Formatting tasks uses Gemini cloud AI through a Firebase Cloud Function, otherwise on-device browser AI when available, with a transparent local fallback.
+* **Automatic task summaries**: Formatting tasks uses browser on-device AI when available, with a transparent local fallback.
 
-The Gemini API key is stored in Firebase Secret Manager and never sent to the browser. Cloud summaries send task text to Google; avoid entering sensitive information. The cloud function requires Firebase Authentication and App Check. If cloud AI is unavailable or not configured, the app tries on-device browser AI, then shows a quick task-count summary.
+Summaries run without a paid API key or cloud AI service. Supported browsers may use their built-in on-device summarizer; when it is unavailable, the app shows a quick summary based on the number and names of your tasks.
 
 ## 📁 Project Structure
 
@@ -22,19 +22,12 @@ The Gemini API key is stored in Firebase Secret Manager and never sent to the br
 Task/
 │
 ├── LICENSE
-├── firebase.json
-├── functions/
-│   ├── index.js
-│   ├── gemini.js
-│   └── package.json
 ├── README.md
 └── index.html
 
 ```
 
 * `index.html`: The main HTML file rendering the web page.
-* `functions/`: Firebase Cloud Function that securely calls Gemini.
-* `firebase.json`: Firebase deployment configuration.
 * `README.md`: Documentation providing an overview of the project.
 
 ## 🚀 Getting Started
@@ -54,25 +47,6 @@ To view or modify the project locally:
    ```
 
 3. **Open `index.html` in your preferred web browser**. Enter tasks and select **Format** to generate the summary and preview.
-
-## ☁️ Configure cloud AI
-
-Cloud AI needs a Firebase project with billing enabled, Anonymous Authentication enabled, and Firebase App Check configured for reCAPTCHA v3. Register `kenil-gopani.github.io` as an allowed App Check domain, then set the resulting **public** site key in the `appCheckSiteKey` constant in `index.html`. The site key is safe to publish; the Gemini API key is not.
-
-Install and authenticate the Firebase CLI, then set the Gemini key through its interactive Secret Manager prompt and deploy the function:
-
-```bash
-firebase login
-firebase functions:secrets:set GEMINI_API_KEY --project taskformatterapp
-firebase deploy --only functions:summarizeTasks --project taskformatterapp
-```
-
-Do not put the Gemini key in `index.html`, source control, or a command-line argument. Install function dependencies and run the focused tests with:
-
-```bash
-npm --prefix functions ci
-npm --prefix functions test
-```
 
 ## 📌 Future Enhancements
 

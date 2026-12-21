@@ -672,8 +672,6 @@ Task three" required></textarea>
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
-    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
 
     // Firebase Configuration
     const firebaseConfig = {
@@ -685,15 +683,12 @@ Task three" required></textarea>
       appId: "1:502761077532:web:cc6cc3801c537c29efd8d9",
       measurementId: "G-RF9FM98869"
     };
-    const appCheckSiteKey = '';
-
     // Global variables
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-task-app';
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
     let db;
     let auth;
-    let functionsClient;
     let userId = null;
     let isAuthReady = false;
 
@@ -710,15 +705,8 @@ Task three" required></textarea>
     // Initialize Firebase
     async function initializeFirebase() {
       const app = initializeApp(firebaseConfig);
-      if (appCheckSiteKey) {
-        initializeAppCheck(app, {
-          provider: new ReCaptchaV3Provider(appCheckSiteKey),
-          isTokenAutoRefreshEnabled: true
-        });
-      }
       db = getFirestore(app);
       auth = getAuth(app);
-      functionsClient = getFunctions(app, 'us-central1');
 
       onAuthStateChanged(auth, async (user) => {
         if (user) {
@@ -821,29 +809,7 @@ Task three" required></textarea>
       return `You listed ${tasks.length} tasks, including ${examples}, and ${remaining} more.`;
     }
 
-    async function summarizeWithCloudAI(tasksRaw) {
-      if (!functionsClient || !isAuthReady) {
-        throw new Error('Cloud AI is not ready.');
-      }
-
-      const summarize = httpsCallable(functionsClient, 'summarizeTasks');
-      const result = await summarize({ tasks: tasksRaw });
-      const summary = result.data?.summary?.trim();
-      if (!summary) {
-        throw new Error('Cloud AI returned an empty summary.');
-      }
-      return summary;
-    }
-
     async function summarizeTasks(tasksRaw) {
-      let cloudFailed = false;
-      try {
-        return { text: await summarizeWithCloudAI(tasksRaw), source: 'Gemini cloud AI' };
-      } catch (error) {
-        console.warn('Cloud AI summarization failed; using available fallback.', error);
-        cloudFailed = true;
-      }
-
       if ('Summarizer' in self) {
         let summarizer;
         try {
@@ -857,10 +823,7 @@ Task three" required></textarea>
             });
             const summary = (await summarizer.summarize(tasksRaw)).trim();
             if (summary) {
-              return {
-                text: summary,
-                source: cloudFailed ? 'On-device AI (cloud unavailable)' : 'On-device AI'
-              };
+              return { text: summary, source: 'On-device AI' };
             }
           }
         } catch (error) {
@@ -872,7 +835,7 @@ Task three" required></textarea>
 
       return {
         text: createQuickSummary(tasksRaw),
-        source: cloudFailed ? 'Quick summary (cloud unavailable)' : 'Quick summary (AI unavailable)'
+        source: 'Quick summary (on-device AI unavailable)'
       };
     }
 
