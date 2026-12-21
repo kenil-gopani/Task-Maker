@@ -164,6 +164,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     textarea {
       width: 100%;
       margin-top: 8px;
@@ -178,12 +179,14 @@
     }
 
     input[type="text"]:hover,
+    input[type="password"]:hover,
     textarea:hover {
       border-color: rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.06);
     }
 
     input[type="text"]:focus,
+    input[type="password"]:focus,
     textarea:focus {
       border-color: var(--accent-1);
       background: rgba(255, 255, 255, 0.08);
@@ -191,6 +194,7 @@
     }
 
     input[type="text"]::placeholder,
+    input[type="password"]::placeholder,
     textarea::placeholder {
       color: rgba(230, 238, 247, 0.4);
     }
@@ -208,6 +212,16 @@
       display: flex;
       gap: 12px;
       margin-top: 18px;
+    }
+
+    .key-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .key-controls .ghost {
+      flex: 1;
     }
 
     .btn {
@@ -304,6 +318,13 @@
 
     .ghost:active {
       transform: translateY(0) scale(0.98);
+    }
+
+    .ghost:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
     }
 
     /* ========== Preview Section ========== */
@@ -486,6 +507,10 @@
         width: 100%;
         text-align: center;
       }
+
+      .key-controls {
+        flex-direction: column;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -635,7 +660,16 @@
         <textarea id="tasks" placeholder="Task one
 Task two
 Task three" required></textarea>
-        <p class="privacy-note">Summaries stay on your device. No API key or cloud AI service is needed.</p>
+        <label for="geminiApiKey">Gemini API key (optional)</label>
+        <input id="geminiApiKey" type="password" autocomplete="off" spellcheck="false"
+          placeholder="Paste your personal Gemini API key" />
+        <div class="key-controls">
+          <button class="ghost" type="button" id="saveGeminiKeyBtn">Save key on this device</button>
+          <button class="ghost" type="button" id="clearGeminiKeyBtn">Forget saved key</button>
+        </div>
+        <p class="privacy-note" id="apiKeyStatus" aria-live="polite">No key saved. On-device AI works without one.</p>
+        <p class="privacy-note">Saved in this browser only (not encrypted). With a key, it and your tasks go directly to
+          Google; usage may incur charges. Avoid shared devices.</p>
         <label for="note">Additional note</label>
         <textarea id="note">I am leaving for the day. 👋</textarea>
         <div class="controls">
@@ -812,6 +846,34 @@ Task three" required></textarea>
     const previewDate = document.getElementById('previewDate');
     const summaryOutput = document.getElementById('summary');
     const summarySource = document.getElementById('summarySource');
+    const geminiApiKeyInput = document.getElementById('geminiApiKey');
+    const apiKeyStatus = document.getElementById('apiKeyStatus');
+    const geminiApiKeyStorageKey = 'taskMakerGeminiApiKey';
+
+    function getSavedGeminiApiKey() {
+      try {
+        return localStorage.getItem(geminiApiKeyStorageKey) || '';
+      } catch (error) {
+        console.warn('Could not read the saved Gemini API key:', error);
+        return '';
+      }
+    }
+
+    function saveGeminiApiKey(apiKey) {
+      localStorage.setItem(geminiApiKeyStorageKey, apiKey);
+    }
+
+    function clearSavedGeminiApiKey() {
+      localStorage.removeItem(geminiApiKeyStorageKey);
+    }
+
+    function updateApiKeyStatus() {
+      const hasSavedKey = Boolean(getSavedGeminiApiKey());
+      apiKeyStatus.textContent = hasSavedKey
+        ? 'A Gemini key is saved in this browser and will be used automatically.'
+        : 'No key saved. On-device AI works without one.';
+      document.getElementById('clearGeminiKeyBtn').disabled = !hasSavedKey;
+    }
 
     function createQuickSummary(tasksRaw) {
       const tasks = tasksRaw.split('\n').map(task => task.trim()).filter(Boolean);
@@ -825,7 +887,54 @@ Task three" required></textarea>
       return `You listed ${tasks.length} tasks, including ${examples}, and ${remaining} more.`;
     }
 
-    async function summarizeTasks(tasksRaw) {
+    async function summarizeWithGemini(tasksRaw, apiKey) {
+      const response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Summarize these tasks in one concise sentence. Do not invent details:\n\n${tasksRaw}`
+              }]
+            }],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 120
+            }
+          })
+        }
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(`Gemini request failed (${response.status}).`);
+      }
+
+      const summary = data.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || '')
+        .join('')
+        .trim();
+      if (!summary) {
+        throw new Error('Gemini returned an empty summary.');
+      }
+      return summary;
+    }
+
+    async function summarizeTasks(tasksRaw, apiKey) {
+      let geminiFailed = false;
+      if (apiKey) {
+        try {
+          return { text: await summarizeWithGemini(tasksRaw, apiKey), source: 'Gemini AI' };
+        } catch (error) {
+          console.warn('Gemini summary failed; using an available local fallback:', error.name);
+          geminiFailed = true;
+        }
+      }
+
       if ('Summarizer' in self) {
         let summarizer;
         try {
@@ -839,7 +948,10 @@ Task three" required></textarea>
             });
             const summary = (await summarizer.summarize(tasksRaw)).trim();
             if (summary) {
-              return { text: summary, source: 'On-device AI' };
+              return {
+                text: summary,
+                source: geminiFailed ? 'On-device AI (Gemini unavailable)' : 'On-device AI'
+              };
             }
           }
         } catch (error) {
@@ -851,9 +963,43 @@ Task three" required></textarea>
 
       return {
         text: createQuickSummary(tasksRaw),
-        source: 'Quick summary (on-device AI unavailable)'
+        source: geminiFailed
+          ? 'Quick summary (Gemini and on-device AI unavailable)'
+          : 'Quick summary (on-device AI unavailable)'
       };
     }
+
+    document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+      const apiKey = geminiApiKeyInput.value.trim();
+      if (!apiKey) {
+        showMessage('Enter a Gemini API key to save.');
+        return;
+      }
+
+      try {
+        saveGeminiApiKey(apiKey);
+        geminiApiKeyInput.value = '';
+        updateApiKeyStatus();
+        showMessage('Gemini key saved on this device.');
+      } catch (error) {
+        console.error('Could not save the Gemini API key:', error);
+        showMessage('Could not save the key in this browser.');
+      }
+    });
+
+    document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+      try {
+        clearSavedGeminiApiKey();
+        geminiApiKeyInput.value = '';
+        updateApiKeyStatus();
+        showMessage('Saved Gemini key removed.');
+      } catch (error) {
+        console.error('Could not remove the saved Gemini API key:', error);
+        showMessage('Could not remove the saved key.');
+      }
+    });
+
+    updateApiKeyStatus();
 
     // Format button handler - shows preview AND saves tasks
     form.addEventListener('submit', async e => {
@@ -869,7 +1015,8 @@ Task three" required></textarea>
 
       summaryOutput.textContent = 'Creating summary…';
       summarySource.textContent = '';
-      const summary = await summarizeTasks(tasksRaw);
+      const apiKey = geminiApiKeyInput.value.trim() || getSavedGeminiApiKey();
+      const summary = await summarizeTasks(tasksRaw, apiKey);
       summaryOutput.textContent = summary.text;
       summarySource.textContent = summary.source;
 

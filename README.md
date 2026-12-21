@@ -12,9 +12,9 @@ Explore the live version of the project here:
 * **Responsive Design**: Ensures compatibility across various devices.
 * **Clean Layout**: Simple and intuitive user interface.
 * **Semantic HTML**: Uses meaningful HTML5 elements for better accessibility and SEO.
-* **Automatic task summaries**: Formatting tasks uses browser on-device AI when available, with a transparent local fallback.
+* **Automatic task summaries**: Use browser on-device AI without a key, or enter your own Gemini API key and optionally save it in this browser for later use.
 
-Summaries run without a paid API key or cloud AI service. Supported browsers may use their built-in on-device summarizer; when it is unavailable, the app shows a quick summary based on the number and names of your tasks.
+Without a key, supported browsers may use their built-in on-device summarizer; if unavailable, the app shows a quick local summary. Choose **Save key on this device** to store your Gemini key in this browser's local storage and reuse it when formatting tasks; **Forget saved key** removes it. The key is not encrypted, and anyone with access to this browser or page scripts can retrieve it. When used, the key and task text are sent directly to Google; Google may charge for API usage. Do not save a key on a shared device.
 
 ## 📁 Project Structure
 
