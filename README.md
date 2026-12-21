@@ -12,9 +12,9 @@ Explore the live version of the project here:
 * **Responsive Design**: Ensures compatibility across various devices.
 * **Clean Layout**: Simple and intuitive user interface.
 * **Semantic HTML**: Uses meaningful HTML5 elements for better accessibility and SEO.
-* **Automatic task summaries**: Formatting tasks also creates a concise summary using on-device browser AI when available, with a transparent local fallback.
+* **Automatic task summaries**: Formatting tasks uses Gemini cloud AI when you provide an API key, otherwise on-device browser AI when available, with a transparent local fallback.
 
-The summary is generated in your browser and does not require an API key. Browser AI availability varies; when it is unavailable, the app shows a quick summary based on the number and names of your tasks.
+To use cloud AI, add a Gemini API key in the form. The key and task text are sent directly from your browser to Google and are kept only in the current page session; they are not saved by this app. Without a key, the app tries on-device browser AI, then shows a quick summary based on the number and names of your tasks if browser AI is unavailable.
 
 ## 📁 Project Structure
 
