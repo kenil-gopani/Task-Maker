@@ -50,13 +50,13 @@ body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 "DM Sans",system-u
 h1,h2,p{margin:0}
 svg{display:block;flex:none}
 .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
-a,button,label.switch{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a,button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 a,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:0;color:var(--brand);text-decoration:none;white-space:nowrap;padding:0}
 button,input,textarea{font:inherit}
 button,a{font-size:14px;font-weight:700;transition:background-color .16s,color .16s,border-color .16s,box-shadow .16s}
 button:disabled{cursor:default}
 button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
-.row,.line,.brand,.actions,.head,.fieldhead,.keytitle,.keyline,.switch,.datebox,.keybox,.toolbar{display:flex;align-items:center;gap:10px}
+.row,.line,.brand,.actions,.head,.fieldhead,.keytitle,.keyline,.datebox,.keybox,.toolbar{display:flex;align-items:center;gap:10px}
 .line,.fieldhead,.toolbar{justify-content:space-between}
 .shell{width:min(1120px,91%);margin:0 auto}
 header{background:var(--bar);border-bottom:1px solid var(--rule);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -101,7 +101,7 @@ h2{font-size:18px;letter-spacing:-.55px;line-height:1.25}
 .live::before{box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 12%,transparent)}
 .editorbody{display:flex;flex-direction:column;gap:21px;padding:24px var(--pad);flex:1}
 .fieldhead{margin-bottom:9px;font-size:14px;font-weight:700}
-.fieldhead span,.help,.small,.foot,.switch{font-size:13px;color:var(--secondary);font-weight:400}
+.fieldhead span,.help,.small,.foot{font-size:13px;color:var(--secondary);font-weight:400}
 .taskgroup{display:flex;flex:1;flex-direction:column}
 textarea,.keybox{
   width:100%;min-width:0;display:block;border:1px solid var(--border);border-radius:11px;background:var(--field);
@@ -121,7 +121,7 @@ textarea:focus,.keybox:focus-within,.datebox:focus-within{outline:0;border-color
 .btn.primary{background:var(--primary);border-color:transparent;color:var(--primaryInk);box-shadow:inset 0 1px 0 #ffffff33,0 3px 9px #1048791a}
 .btn.primary:enabled:hover{background:var(--primary);color:var(--primaryInk);border-color:transparent;filter:brightness(1.07);box-shadow:0 4px 16px #307cca2b}
 .btn:disabled{background:var(--hover);color:var(--quiet)}
-#formatBtn{min-width:48%}
+
 #copyBtn:enabled{color:var(--brand);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 43%,transparent)}
 #copyBtn:enabled:hover{border-color:var(--brand)}
 #empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:22px var(--pad)}
@@ -132,14 +132,17 @@ textarea:focus,.keybox:focus-within,.datebox:focus-within{outline:0;border-color
 #example{margin-top:11px;color:var(--brand)}
 #message{flex:1 1 0;min-height:300px;overflow:auto;overflow-wrap:anywhere;padding:24px var(--pad);line-height:1.75;scrollbar-color:var(--border) transparent}
 #message:focus-visible{outline-offset:-3px}
-#formatStatus{font-size:12.5px;line-height:1.5;color:var(--secondary);padding:0 var(--pad) 13px}
+#formatStatus{font-size:12.5px;line-height:1.5;color:var(--secondary);flex:1;min-width:0}
 #formatStatus:empty{display:none}
 #output{white-space:pre-wrap}
-.switch{gap:9px;cursor:pointer;font-size:14px}
-.switch input{appearance:none;cursor:pointer;border:none;width:34px;height:20px;background:var(--track);border-radius:12px;padding:3px;margin:0;flex:none}
-.switch input:checked{background:var(--primary)}
-.switch input::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 2px #00123430;transition:transform .14s}
-.switch input:checked::before{transform:translateX(14px);background:var(--primaryInk)}
+.editorTools{gap:4px}
+#saveBtn{color:var(--brand)}
+.actions .btn{flex:1;min-width:0;padding-inline:8px}
+#aiBtn{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 38%,transparent);background:var(--tint)}
+#aiBtn:enabled:hover{border-color:var(--brand)}
+#aiBtn:disabled{opacity:.72}
+.copyrow{gap:14px}
+#copyBtn{flex:none;margin-left:auto}
 .foot{margin:17px 3px;gap:12px;flex-wrap:wrap}
 .foot .row{gap:8px}
 .foot svg{width:16px;height:16px}
@@ -166,7 +169,7 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
 #toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--solid);padding:13px 18px;box-shadow:var(--lift);font-size:14px;border-radius:12px;z-index:4;width:max-content;max-width:94%}
 #toast button{color:inherit;text-decoration:underline;margin-left:15px}
 @media(max-width:1020px){
- .shell{width:94%}.btn{padding:0 14px}.switch{font-size:13px}.panelfoot{gap:8px}
+ .shell{width:94%}.btn{padding:0 14px}.panelfoot{gap:8px}
 }
 @media(max-width:800px){
  .shell{width:min(92%,610px)}header .shell{height:63px}main{padding-top:26px}
@@ -183,13 +186,13 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
  nav{gap:1px}h1{font-size:27px;letter-spacing:-1px}
  .toolbar{gap:12px}.datebox{width:100%;min-height:42px}#dateText{flex:1}.workspace{border-radius:16px}
  h2{font-size:17px}.head{gap:8px}.fieldhead{margin-bottom:7px}.help{font-size:12px}
- .btn{font-size:13px;gap:6px;padding:0 12px}#formatBtn{flex:1}
- .actions .btn{min-width:0}#saveBtn{flex:.75}.switch{font-size:12px;gap:6px}
+ .btn{font-size:13px;gap:6px;padding:0 12px}
+ .editorTools{gap:0}.editorTools .link{padding-inline:6px}
  #keyForm{padding:18px}.copyrow{flex-wrap:wrap}.copyrow .btn{padding-inline:10px}
 }
 @media(max-width:381px){
  .actions,.copyrow{flex-direction:column;align-items:stretch;gap:13px}
- .brand{font-size:17px}nav .icon{width:32px}.switch{justify-content:space-between;font-size:14px}
+ .brand{font-size:17px}nav .icon{width:32px}.editorTools .i{display:none}#formatStatus{flex:auto}
  .panelfoot .btn{width:100%}.dialogActions{gap:8px}
 }
 @media(max-height:800px) and (min-width:801px){
@@ -221,7 +224,7 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
  .dialogActions{gap:13px}
 }
 @media(max-width:349px){
- #jumpKey .i{display:none}
+ #jumpKey .i,#taskForm .head .i{display:none}
  .brand{letter-spacing:-.7px;gap:5px;font-size:16px}
  .brand img{width:25px;height:25px}
 }
@@ -237,6 +240,7 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
 <symbol id="edit" viewBox="0 0 24 24"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M10 11l8-8a2.2 2.2 0 0 1 3 3l-8 8-4 1 1-4Z"/></symbol>
 <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2"/></symbol>
 <symbol id="save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11l-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v6h8V3M7 21v-7h10v7"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
 <symbol id="magic" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Zm9-2v6m-3-3h6M4 3v3M2.5 4.5h3"/></symbol>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="hide" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5q7-2 13 7l-3 4M5 8l-3 4q6 9 13 7M10 10q-2 6 4 4"/></symbol>
@@ -295,7 +299,10 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
     <form class="pane" id="taskForm">
       <div class="line panelhead">
         <div class="row head"><svg class="i" aria-hidden="true"><use href="#edit"/></svg><h2>Task editor</h2></div>
-        <button type="button" class="link" id="clear"><svg class="i" aria-hidden="true"><use href="#reset"/></svg> Clear</button>
+        <div class="row editorTools">
+          <button type="button" class="link" id="saveBtn"><svg class="i" aria-hidden="true"><use href="#save"/></svg> Save tasks</button>
+          <button type="button" class="link" id="clear"><svg class="i" aria-hidden="true"><use href="#reset"/></svg> Clear</button>
+        </div>
       </div>
       <div class="editorbody">
         <div class="taskgroup">
@@ -309,8 +316,8 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
         </div>
       </div>
       <div class="actions panelfoot">
-        <button type="button" class="btn" id="saveBtn"><svg class="i" aria-hidden="true"><use href="#save"/></svg> Save tasks</button>
-        <button type="submit" class="btn primary" id="formatBtn"><svg class="i" aria-hidden="true"><use href="#magic"/></svg> <span>Format update</span></button>
+        <button type="submit" class="btn primary" id="formatBtn" title="Format the original tasks without AI"><svg class="i" aria-hidden="true"><use href="#list"/></svg> Format update</button>
+        <button type="submit" class="btn" id="aiBtn" title="Rewrite the task wording with AI"><svg class="i" aria-hidden="true"><use href="#magic"/></svg> <span>Polish with AI</span></button>
       </div>
     </form>
     <section class="pane preview" aria-labelledby="previewTitle">
@@ -351,9 +358,8 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
       <div id="message" hidden tabindex="0">
         <div id="output"></div>
       </div>
-      <div id="formatStatus" role="status"></div>
       <div class="line panelfoot copyrow">
-        <label class="switch"><input type="checkbox" role="switch" id="polish" checked>Polish with AI</label>
+        <div id="formatStatus" role="status"></div>
         <button class="btn" id="copyBtn" disabled><svg class="i" aria-hidden="true"><use href="#copy"/></svg> <span>Copy message</span></button>
       </div>
     </section>
@@ -370,7 +376,7 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
       <div class="keytitle"><svg class="i" aria-hidden="true"><use href="#key"/></svg><h2 id="keyHeading">Gemini API key</h2></div>
       <button class="icon" type="button" id="closeKey" aria-label="Close settings"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <p class="help">With a key and <b>Polish with AI</b> enabled, <b>Format update</b> sends your tasks to Google to polish each bullet point. Charges may apply.</p>
+    <p class="help">With a key, <b>Polish with AI</b> sends your task lines to Google. Charges may apply. <b>Format update</b> works without AI or a key.</p>
     <div class="fieldhead">
       <label for="cloudApiKey">API key</label>
       <span id="keyStatus" role="status">Optional</span>
@@ -617,17 +623,16 @@ function render() {
   $('count').textContent = count + (count === 1 ? ' task' : ' tasks');
   $('empty').hidden = !!count;
   $('message').hidden = !count;
-  const polish = $('polish').checked;
-  const points = polish ? (generated || items.map(prepareTask)) : items;
+  const points = generated || items;
   const formatted = points.map(task => '- ' + task).join('\n');
   const closing = note.value.trim();
   $('output').textContent = count ? 'Date : ' + (hasDate ? date.value.split('-').reverse().join('-') : 'Choose date') +
     '\n\n' + formatted + (closing ? '\n\n' + closing : '') : '';
-  $('formatStatus').textContent = !count || !polish ? '' : active ? 'Polishing tasks…' :
-    formatStatus || 'Select Format update to polish each point.';
-  $('copyBtn').disabled = !count || !hasDate || !!active;
-  $('formatBtn').disabled = !!active;
-  $('formatBtn').querySelector('span').textContent = active ? 'Formatting…' : 'Format update';
+  $('formatStatus').textContent = !count ? '' : active ? 'Polishing tasks…' : formatStatus;
+  $('copyBtn').disabled = !count || !hasDate;
+  $('aiBtn').disabled = !!active;
+  $('aiBtn').setAttribute('aria-busy', String(!!active));
+  $('aiBtn').querySelector('span').textContent = active ? 'Polishing…' : 'Polish with AI';
   resetCopy();
 }
 function invalidate() {
@@ -641,10 +646,6 @@ function invalidate() {
 today();
 $('today').onclick = () => { today(); render(); };
 date.oninput = note.oninput = render;
-$('polish').onchange = () => {
-  if (active) { active.abort(); active = null; formatStatus = ''; }
-  render();
-};
 let edited = false, revision = 0;
 function editTasks() {
   edited = true; revision++;
@@ -681,26 +682,38 @@ const rewriteInstructions = [
 async function polishTasks(items, apiKey, signal) {
   let candidates, source;
   if (apiKey) {
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+    const request = generationConfig => fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
       method:'POST', signal, redirect:'error', credentials:'omit',
       headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
       body:JSON.stringify({
         systemInstruction:{parts:[{text:rewriteInstructions}]},
         contents:[{role:'user',parts:[{text:JSON.stringify(items)}]}],
-        generationConfig:{
-          maxOutputTokens:Math.min(8192,1024 + items.length * 130),
-          responseMimeType:'application/json',
-          responseJsonSchema:{type:'array',items:{type:'string'},minItems:items.length,maxItems:items.length}
-        }
+        generationConfig
       })
     });
+    const config = {
+      maxOutputTokens:Math.min(8192,1024 + items.length * 130),
+      responseMimeType:'application/json',
+      responseJsonSchema:{type:'array',items:{type:'string'},minItems:items.length,maxItems:items.length}
+    };
+    let response = await request(config);
+    // Some API versions reject the schema. Retry only a rejected schema, never a quota or key error.
+    if (response.status === 400) {
+      const detail = await response.json().catch(() => null);
+      if (/schema|minItems|maxItems/i.test(detail?.error?.message || '')) {
+        delete config.responseJsonSchema;
+        response = await request(config);
+      } else if (/api[_ ]?key/i.test(detail?.error?.message || '')) {
+        throw new Error('401');
+      }
+    }
     if (!response.ok) throw new Error(String(response.status));
     const data = await response.json();
     const text = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim();
     if (!text) throw new Error('empty');
     candidates = JSON.parse(text);
     source = 'Gemini';
-  } else if (window.Rewriter && await window.Rewriter.availability({tone:'more-formal',format:'plain-text'}) === 'available') {
+  } else if (window.Rewriter?.availability && await window.Rewriter.availability({tone:'more-formal',format:'plain-text'}).catch(() => 'unavailable') === 'available') {
     const writer = await window.Rewriter.create({tone:'more-formal',format:'plain-text',length:'as-is',signal});
     candidates = [];
     try {
@@ -710,7 +723,7 @@ async function polishTasks(items, apiKey, signal) {
     } finally { writer.destroy(); }
     source = 'On-device AI';
   } else {
-    return {points:items,status:'Basic formatting only. Add a Gemini API key for AI editing.'};
+    throw new Error('no-key');
   }
   if (!Array.isArray(candidates) || candidates.length !== items.length) throw new Error('invalid');
   let unchanged = 0;
@@ -723,45 +736,76 @@ async function polishTasks(items, apiKey, signal) {
   const status = unchanged ? 'Some edits failed validation. Review the points before copying.' : 'Polished with ' + source + '.';
   return {points,status};
 }
+function aiError(error) {
+  switch (error.message) {
+    case 'no-key': return 'Add a Gemini API key, then select Polish with AI again.';
+    case '400': return 'Gemini rejected the request. Check the API key and try a shorter list.';
+    case '401': case '403': return 'Gemini denied access. Check your API key and its permissions.';
+    case '404': return 'The Gemini model is unavailable for this key.';
+    case '429': return 'Gemini usage limit reached. Try again later.';
+    case 'empty': case 'invalid': return 'AI returned an incomplete update. Try again.';
+    default:
+      if (error instanceof SyntaxError) return 'AI returned an unreadable update. Try again.';
+      if (error instanceof TypeError) return 'Could not reach AI. Check your connection.';
+      return 'AI is unavailable. Try again later.';
+  }
+}
+function showPreview() {
+  if (matchMedia('(max-width:800px)').matches) document.querySelector('.preview').scrollIntoView({block:'nearest'});
+}
 $('taskForm').onsubmit = async e => {
   e.preventDefault();
   const items = lines();
   if (!items.length) { tasks.setCustomValidity('Enter at least one task.'); tasks.reportValidity(); return; }
+  // All ordinary form submissions, including Ctrl+Enter, use the original task lines.
+  if (e.submitter !== $('aiBtn')) {
+    invalidate();
+    saveTasks(false);
+    showPreview();
+    toast('Update formatted. Ready to copy.');
+    return;
+  }
   if (active) return;
   const apiKey = keyField.value.trim();
   saveTasks(false);
   const job = new AbortController();
   active = job;
-  generated = null;
   formatStatus = '';
   render();
-  if (matchMedia('(max-width:800px)').matches) document.querySelector('.preview').scrollIntoView({block:'nearest'});
-  const timeout = setTimeout(() => job.abort(), 22000);
-  let feedback = 'Update formatted. Ready to copy.';
+  showPreview();
+  const timeout = setTimeout(() => {
+    if (active !== job) return;
+    active = null;
+    job.abort();
+    formatStatus = 'AI timed out. You can still copy the preview.';
+    render();
+  }, 22000);
   try {
-    if ($('polish').checked) {
-      const result = await polishTasks(items.map(prepareTask), apiKey, job.signal);
-      if (active === job && !job.signal.aborted) {
-        generated = result.points;
-        formatStatus = result.status;
-      }
-    }
+    const result = await polishTasks(items.map(prepareTask), apiKey, job.signal);
+    if (active !== job) return;
+    generated = result.points;
+    formatStatus = result.status;
   } catch (error) {
-    const reason = ['400','401','403'].includes(error.message) ? 'Check your key under Gemini API key.' :
-      error.message === '429' ? 'Gemini usage limit reached.' : 'AI unavailable.';
-    feedback = reason + ' Basic bullets kept.';
-    if (active === job) formatStatus = feedback;
+    if (active !== job) return;
+    formatStatus = aiError(error);
+    if (error.message === 'no-key' && !keyDialog.open) {
+      $('jumpKey').click();
+      keyFeedback(formatStatus);
+    } else {
+      formatStatus += ' Preview kept.';
+    }
   } finally {
     clearTimeout(timeout);
     if (active === job) {
-      active = null; render(); toast(feedback);
+      active = null;
+      render();
     }
   }
 };
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !keyDialog.open && !e.target.closest('#keyForm')) {
     e.preventDefault();
-    if (!active) $('taskForm').requestSubmit();
+    $('taskForm').requestSubmit($('formatBtn'));
   }
 });
 function resetCopy() {
