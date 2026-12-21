@@ -163,7 +163,6 @@
     }
 
     input[type="text"],
-    input[type="password"],
     textarea {
       width: 100%;
       margin-top: 8px;
@@ -178,14 +177,12 @@
     }
 
     input[type="text"]:hover,
-    input[type="password"]:hover,
     textarea:hover {
       border-color: rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.06);
     }
 
     input[type="text"]:focus,
-    input[type="password"]:focus,
     textarea:focus {
       border-color: var(--accent-1);
       background: rgba(255, 255, 255, 0.08);
@@ -193,7 +190,6 @@
     }
 
     input[type="text"]::placeholder,
-    input[type="password"]::placeholder,
     textarea::placeholder {
       color: rgba(230, 238, 247, 0.4);
     }
@@ -203,17 +199,6 @@
       resize: vertical;
       font-family: 'Fira Code', 'Consolas', monospace;
       line-height: 1.6;
-    }
-
-    .help-text {
-      margin: 6px 0 0;
-      font-size: 12px;
-      line-height: 1.5;
-      opacity: 0.75;
-    }
-
-    .help-text a {
-      color: var(--accent-1);
     }
 
     /* ========== Controls ========== */
@@ -367,6 +352,13 @@
     .summary-source {
       font-size: 11px;
       opacity: 0.7;
+    }
+
+    .privacy-note {
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      opacity: 0.75;
     }
 
     #summary {
@@ -627,13 +619,7 @@
         <textarea id="tasks" placeholder="Task one
 Task two
 Task three" required></textarea>
-        <label for="cloudApiKey">Gemini API key (optional)</label>
-        <input id="cloudApiKey" type="password" autocomplete="off" spellcheck="false"
-          placeholder="Paste your Gemini API key to use cloud AI" />
-        <p class="help-text">Your key and task text go directly to Google; the key stays in this page only.
-          Google may charge usage to your account.
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Get an API key</a>
-        </p>
+        <p class="privacy-note">Cloud summaries send task text to Google. Avoid entering sensitive information.</p>
         <label>Additional note</label>
         <textarea id="note">I am leaving for the day. 👋</textarea>
         <div class="controls">
@@ -686,6 +672,8 @@ Task three" required></textarea>
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
 
     // Firebase Configuration
     const firebaseConfig = {
@@ -697,6 +685,7 @@ Task three" required></textarea>
       appId: "1:502761077532:web:cc6cc3801c537c29efd8d9",
       measurementId: "G-RF9FM98869"
     };
+    const appCheckSiteKey = '';
 
     // Global variables
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-task-app';
@@ -704,6 +693,7 @@ Task three" required></textarea>
 
     let db;
     let auth;
+    let functionsClient;
     let userId = null;
     let isAuthReady = false;
 
@@ -720,8 +710,15 @@ Task three" required></textarea>
     // Initialize Firebase
     async function initializeFirebase() {
       const app = initializeApp(firebaseConfig);
+      if (appCheckSiteKey) {
+        initializeAppCheck(app, {
+          provider: new ReCaptchaV3Provider(appCheckSiteKey),
+          isTokenAutoRefreshEnabled: true
+        });
+      }
       db = getFirestore(app);
       auth = getAuth(app);
+      functionsClient = getFunctions(app, 'us-central1');
 
       onAuthStateChanged(auth, async (user) => {
         if (user) {
@@ -824,52 +821,27 @@ Task three" required></textarea>
       return `You listed ${tasks.length} tasks, including ${examples}, and ${remaining} more.`;
     }
 
-    async function summarizeWithGemini(tasksRaw, apiKey) {
-      const response = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: `Summarize these tasks in one concise sentence. Do not invent details:\n\n${tasksRaw}`
-              }]
-            }],
-            generationConfig: {
-              temperature: 0.2,
-              maxOutputTokens: 120
-            }
-          })
-        }
-      );
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error?.message || `Gemini request failed (${response.status}).`);
+    async function summarizeWithCloudAI(tasksRaw) {
+      if (!functionsClient || !isAuthReady) {
+        throw new Error('Cloud AI is not ready.');
       }
 
-      const summary = data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || '')
-        .join('')
-        .trim();
+      const summarize = httpsCallable(functionsClient, 'summarizeTasks');
+      const result = await summarize({ tasks: tasksRaw });
+      const summary = result.data?.summary?.trim();
       if (!summary) {
-        throw new Error('Gemini returned an empty summary.');
+        throw new Error('Cloud AI returned an empty summary.');
       }
       return summary;
     }
 
-    async function summarizeTasks(tasksRaw, apiKey) {
+    async function summarizeTasks(tasksRaw) {
       let cloudFailed = false;
-      if (apiKey) {
-        try {
-          return { text: await summarizeWithGemini(tasksRaw, apiKey), source: 'Gemini cloud AI' };
-        } catch (error) {
-          console.warn('Cloud AI summarization failed; using available fallback.', error);
-          cloudFailed = true;
-        }
+      try {
+        return { text: await summarizeWithCloudAI(tasksRaw), source: 'Gemini cloud AI' };
+      } catch (error) {
+        console.warn('Cloud AI summarization failed; using available fallback.', error);
+        cloudFailed = true;
       }
 
       if ('Summarizer' in self) {
@@ -918,8 +890,7 @@ Task three" required></textarea>
 
       summaryOutput.textContent = 'Creating summary…';
       summarySource.textContent = '';
-      const apiKey = document.getElementById('cloudApiKey').value.trim();
-      const summary = await summarizeTasks(tasksRaw, apiKey);
+      const summary = await summarizeTasks(tasksRaw);
       summaryOutput.textContent = summary.text;
       summarySource.textContent = summary.source;
 
