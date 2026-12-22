@@ -263,11 +263,11 @@ dialog::backdrop{background:#030f2287;backdrop-filter:blur(5px)}
 .historywrap{padding:24px;display:flex;flex-direction:column;max-height:min(82vh,680px)}
 #historyList{margin-top:16px;display:flex;flex-direction:column;gap:10px;overflow:auto;padding-right:2px;scrollbar-color:var(--border) transparent}
 #historyEmpty{margin-top:18px;padding:24px 12px;text-align:center;color:var(--secondary);font-size:14px;border:1px dashed var(--border);border-radius:12px}
-.hitem{border:1px solid var(--border);border-radius:13px;background:var(--field);padding:13px 14px;display:flex;flex-direction:column;gap:8px}
+.hitem{flex:none;border:1px solid var(--border);border-radius:13px;background:var(--field);padding:13px 14px;display:flex;flex-direction:column;gap:8px}
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hdate{font-weight:700;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
 .hmeta{font-size:12px;color:var(--secondary)}
-.hpreview{font-size:13px;color:var(--secondary);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.hpreview{font-size:13px;color:var(--secondary);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 .hactions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .hactions .btn{min-height:32px;padding:0 11px;font-size:12.5px;border-radius:8px}
 .hactions .icon{width:32px;height:32px;color:var(--danger)}
