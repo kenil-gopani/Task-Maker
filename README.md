@@ -58,14 +58,16 @@ I am leaving for the day. 👋
 
 | Feature | Details |
 | --- | --- |
-| **Live formatting** | Updates the message preview as you type—one nonempty line becomes one bullet. |
+| **Live formatting** | Updates the message preview as you type—one nonempty line becomes one bullet, with a subtle duplicate-task warning if lines repeat. |
 | **Smart marker cleanup** | Automatically strips `-`, `*`, `•`, `‣`, `–`, `—`, numbered lists (`1.`, `2)`), and checkboxes (`[ ]`, `[x]`), including nested and empty marker-only lines. |
-| **Date & closing note** | Built-in date picker with a **Today** shortcut (`DD-MM-YYYY` output) and an editable optional closing note. |
-| **One-click copy & undo** | Copy formatted output with clipboard fallback, or clear the editor with instant **Undo** recovery (including AI-polished state). |
-| **Dark & light themes** | Glassmorphic responsive UI that adapts from mobile (`≤349px`) to desktop and remembers your theme choice. |
-| **Self-contained** | Embedded **DM Sans** fonts and Google Tasks logo—works offline with no build step or bundler. |
-| **Persistence & sync** | Saves tasks automatically in `localStorage` with optional Firebase anonymous sync when available. |
-| **Optional AI polish** | Refines grammar and clarity using Gemini or on-device browser AI, while preserving exact numbers, IDs, and structure. |
+| **Output format options** | Switch between bullet styles (`-`, `•`, `1.`) and date formats (`DD-MM-YYYY`, `YYYY-MM-DD`, `DD MMM YYYY`), saved automatically in `localStorage`. |
+| **Closing note & presets** | Persists your custom closing note across reloads, with quick preset chips (**Leaving**, **Wrapping up**, **WFH tomorrow**, **None**). |
+| **Recent updates history** | Saves your latest 30 formatted updates locally by date inside the **History** dialog—review, re-copy, restore, or delete past entries. |
+| **Copy, download & share** | One-click copy (with clipboard fallback), download as `.txt`, or native **Share** on supported devices. |
+| **Dark & light themes** | Glassmorphic responsive UI that adapts from mobile (`≤349px`) to desktop, updates `theme-color`, and remembers your theme choice. |
+| **Self-contained** | Embedded **DM Sans** fonts, favicon, Apple touch icon, link-preview metadata, and Google Tasks logo—no build step or bundler. |
+| **Auto-save & cloud sync** | Debounced local draft auto-save in `localStorage` (`Ctrl+S` to save immediately), plus optional Firebase anonymous sync when available. |
+| **Optional AI polish** | Refines grammar and clarity using Gemini or on-device browser AI, with **Cancel**, an **Original / Polished** toggle, and strict number/structure checks. |
 
 ---
 
@@ -100,9 +102,12 @@ Then either:
 | Action | How |
 | --- | --- |
 | Format & save update | Click **Format update** or press `Ctrl + Enter` (`⌘ + Enter` on macOS) |
+| Save tasks immediately | Click **Save tasks** or press `Ctrl + S` (`⌘ + S` on macOS) |
 | Load sample tasks | Click **Try an example** in the empty preview state |
-| Polish wording | Click **Polish with AI** (optional; basic formatting works without AI) |
-| Save tasks only | Click **Save tasks** |
+| Polish wording / cancel | Click **Polish with AI**; click **Cancel** while in flight, or toggle **Polished / Original** after |
+| Change output format | Pick `-` / `•` / `1.` and `DD-MM-YYYY` / `YYYY-MM-DD` / `DD MMM YYYY` above the preview |
+| Export update | Click **Copy message**, the **Download `.txt`** button, or **Share** (when supported) |
+| Browse past updates | Click **History** in the top navigation bar to restore, copy, or delete entries |
 | Clear with Undo | Click **Clear**, then use the toast **Undo** button to restore |
 | Reset date | Click **Today** next to the date picker |
 | Switch theme | Click the sun/moon icon in the top-right navigation bar |
@@ -127,8 +132,9 @@ Then either:
 
 | Data | Storage | Notes |
 | --- | --- | --- |
-| **Tasks** | `localStorage` + optional Firebase | Saved locally in your browser; synced to Firebase Firestore under an anonymous session when available. |
-| **Theme preference** | `localStorage` | Persists dark or light mode per origin. |
+| **Tasks & drafts** | `localStorage` + optional Firebase | Auto-saved locally after typing pauses; synced to Firebase Firestore under an anonymous session when saved/formatted. |
+| **Update history** | `localStorage` | Stores up to 30 recent updates locally by date (never uploaded to Firebase). |
+| **Note, format & theme** | `localStorage` | Persists closing note, bullet style, date format, and dark/light mode per origin. |
 | **Gemini API key** | Session memory or IndexedDB | Never stored in task data or sent to Firebase. Saved keys are AES-GCM encrypted in IndexedDB; anyone with access to the same browser profile can reveal them. |
 
 ---
